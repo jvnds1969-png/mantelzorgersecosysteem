@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VitaFlow - Familiecockpit</title>
+    <style>
+        :root {
+            --bg-app: #F4F7F6;
+            --primary: #2C5364;      
+            --primary-light: #E0E7E9;
+            --accent-green: #38A169; /* Stoplicht Groen */
+            --accent-orange: #DD6B20; /* Stoplicht Oranje */
+            --accent-red: #E53E3E;    /* Stoplicht Rood */
+            --text-dark: #1A202C;
+            --text-muted: #718096;
+            --tier-gold: #D69E2E;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #D5DADD;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .phone-mockup {
+            width: 390px;
+            height: 844px;
+            background-color: var(--bg-app);
+            border-radius: 45px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            border: 10px solid #222;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- HEADER & TIER BADGE --- */
+        .header {
+            background-color: var(--primary);
+            color: white;
+            padding: 40px 20px 20px 20px;
+            position: relative;
+        }
+
+        .tier-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(255, 255, 255, 0.15);
+            border: 1px solid var(--tier-gold);
+            color: var(--tier-gold);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .header h1 { margin: 0 0 5px 0; font-size: 1.4rem; }
+        .header p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+
+        /* --- PATIENT STATUS (STOPLICHTEN) --- */
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .stoplight-card {
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-left: 5px solid;
+        }
+
+        .status-green { border-left-color: var(--accent-green); }
+        .status-orange { border-left-color: var(--accent-orange); }
+
+        .stoplight-info h3 { margin: 0 0 3px 0; font-size: 1rem; color: var(--text-dark); }
+        .stoplight-info p { margin: 0; font-size: 0.8rem; color: var(--text-muted); }
+
+        .status-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .status-green .status-icon { background-color: var(--accent-green); }
+        .status-orange .status-icon { background-color: var(--accent-orange); }
+
+        /* --- GEDEELDE PLANNING & TAAKVERDELING --- */
+        .task-list {
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #edf2f7;
+        }
+        .task-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+        .task-detail h4 { margin: 0 0 3px 0; font-size: 0.95rem; }
+        .task-detail p { margin: 0; font-size: 0.8rem; color: var(--text-muted); }
+
+        .assignee-badge {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        /* --- NURSELINE ALERT --- */
+        .alert-card {
+            background-color: #EBF8FF;
+            border: 1px solid #BEE3F8;
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .alert-card .icon { font-size: 2rem; }
+        .alert-content h4 { margin: 0 0 3px 0; color: #2B6CB0; font-size: 0.95rem;}
+        .alert-content p { margin: 0; font-size: 0.8rem; color: #4A5568; line-height: 1.4; }
+
+    </style>
+</head>
+<body>
+
+    <div class="phone-mockup">
+        
+        <!-- Header met Tier 3 abonnement indicatie -->
+        <div class="header">
+            <div class="tier-badge">⭐ Tier 3: Family Peace-of-Mind</div>
+            <h1>Familiecockpit</h1>
+            <p>Overzicht voor: <strong>André Moons</strong> (Vader)</p>
+        </div>
+
+        <div class="content-area">
+            
+            <!-- Stoplichtensysteem Zorgbundels -->
+            <div>
+                <h2 class="section-title" style="margin-bottom: 10px;">Dagelijkse Status (Stoplichten)</h2>
+                
+                <!-- Medicatie Bundel -->
+                <div class="stoplight-card status-green" style="margin-bottom: 10px;">
+                    <div class="stoplight-info">
+                        <h3>Medicatie & Therapietrouw</h3>
+                        <p>Alle medicatie (Bactrim) succesvol ingenomen.</p>
+                    </div>
+                    <div class="status-icon">✓</div>
+                </div>
+
+                <!-- Valpreventie Bundel -->
+                <div class="stoplight-card status-orange">
+                    <div class="stoplight-info">
+                        <h3>Valpreventie & Mobiliteit</h3>
+                        <p>André heeft vandaag nog niet met de rollator gestapt.</p>
+                    </div>
+                    <div class="status-icon">!</div>
+                </div>
+            </div>
+
+            <!-- Gedeelde Planning & Taken -->
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h2 class="section-title">Taakverdeling (Zorgnetwerk)</h2>
+                </div>
+                
+                <div class="task-list">
+                    <div class="task-item">
+                        <div class="task-detail">
+                            <h4>Samen korte wandeling maken</h4>
+                            <p>Vandaag voor 18:00 uur (Valpreventie bundel)</p>
+                        </div>
+                        <div class="assignee-badge" style="background: #FEFCBF; color: #B7791F;">Jij (Lisa)</div>
+                    </div>
+
+                    <div class="task-item">
+                        <div class="task-detail">
+                            <h4>Bloeddruk opmeten</h4>
+                            <p>Vanochtend voltooid</p>
+                        </div>
+                        <div class="assignee-badge">Thuisverpleging</div>
+                    </div>
+                    
+                    <div class="task-item">
+                        <div class="task-detail">
+                            <h4>Ophalen nieuwe medicatie</h4>
+                            <p>Morgen bij Apotheek Vooruit</p>
+                        </div>
+                        <div class="assignee-badge" style="background: #E2E8F0; color: #4A5568;">Broer (Tom)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nurseline Betrokkenheid -->
+            <div>
+                <h2 class="section-title" style="margin-bottom: 10px;">Nurseline Updates</h2>
+                <div class="alert-card">
+                    <div class="icon">👩‍⚕️</div>
+                    <div class="alert-content">
+                        <h4>Geen actuele alarmsignalen</h4>
+                        <p>Verpleegkundige Emma heeft gisteren de bloedwaarden in de AI-cockpit gecontroleerd. Alles is veilig en stabiel.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
